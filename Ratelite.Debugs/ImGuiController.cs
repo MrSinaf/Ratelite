@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using Ratelite.Bindings;
 using Ratelite.Rendering;
@@ -23,8 +24,12 @@ public class ImGuiController
 	
 	public ImGuiController(Window window)
 	{
+		#if WINDOWS
 		NativeLibrary.Load("cimgui.dll");
-		
+		#elif LINUX
+		NativeLibrary.Load("cimgui", Assembly.GetExecutingAssembly(), null);
+		#endif
+
 		this.window = window;
 		ImGui.SetCurrentContext(ImGui.CreateContext());
 		ImGui.StyleColorsDark();

@@ -73,6 +73,7 @@ public static class R
 		return RawImage.Load(stream);
 	}
 	
+	// TODO > Voir l'utilité de cette fonction (..◜ᴗ◝..)
 	private static Assembly? ResolveAssembly(object? sender, ResolveEventArgs args)
 	{
 		var assemblyPath = Path.Combine(

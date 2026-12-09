@@ -5,7 +5,11 @@ namespace Ratelite.Rendering;
 
 public unsafe class Font
 {
+	#if WINDOWS
 	private static readonly FT ft = new (Platform.Windows);
+	#elif LINUX
+	private static readonly FT ft = new (Platform.Linux);
+	#endif
 	
 	public readonly Dictionary<char, Glyph> glyphs = [];
 	public readonly int baseLine;
