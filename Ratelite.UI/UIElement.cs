@@ -197,10 +197,16 @@ public class UIElement
 		
 		if (mesh is { isValid: true })
 		{
-			var localPoint = inversedMatrix.TransformPoint(point - mesh.bounds.position);
-			return useMeshBoundsSize
-					? localPoint.IsInsideBounds(mesh.bounds.position, mesh.bounds.size)
-					: localPoint.IsInsideBounds(Vector2.zero, realSize);
+			if (!useMeshBoundsSize)
+			{
+				var localPoint = rotatedMatrix.Inverse().TransformPoint(point);
+				return localPoint.IsInsideBounds(realPosition, realPosition + realSize);
+			}
+			else
+			{
+				var localPoint = inversedMatrix.TransformPoint(point - mesh.bounds.position);
+				return localPoint.IsInsideBounds(mesh.bounds.position, mesh.bounds.size);
+			}
 		}
 		
 		return point.IsInsideBounds(realPosition, realPosition + realSize);
@@ -318,10 +324,10 @@ public class UIElement
 	private void CalculeMatrix()
 	{
 		Rect bounds;
-		if (mesh != null)
+		if (mesh != null && useMeshBoundsSize)
 		{
 			bounds = new Rect(mesh.bounds.position, mesh.bounds.size);
-			bounds.size = !useMeshBoundsSize ? size : bounds.size * size;
+			bounds.size *= size;
 		}
 		else
 			bounds = new Rect(Vector2.zero, size);
@@ -331,8 +337,9 @@ public class UIElement
 		calculatePosition = realPosition = parent!.calculatePosition + position - cOffset;
 		realSize = cSize;
 		
+		var matrixPosition = realPosition;
 		if (!useMeshBoundsSize && mesh != null)
-			realPosition += mesh.bounds.position + meshOffset * scale;
+			matrixPosition += meshOffset * scale;
 		
 		var pivotPosition = realPosition + pivot * realSize;
 		rotatedMatrix = (rotation == 0
@@ -344,7 +351,7 @@ public class UIElement
 		matrix = Matrix3X3.CreateScale(
 					 useMeshBoundsSize ? realSize.ToVector2Int() : scale.ToVector2Int()
 				 ) *
-				 Matrix3X3.CreateTranslation(realPosition.ToVector2Int()) * rotatedMatrix;
+				 Matrix3X3.CreateTranslation(matrixPosition.ToVector2Int()) * rotatedMatrix;
 		inversedMatrix = matrix.Inverse();
 		CalculeClipArea();
 		elementChanged(this);
